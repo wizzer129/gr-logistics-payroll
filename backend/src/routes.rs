@@ -14,7 +14,9 @@ use tracing::Span;
 use crate::{
 	auth,
 	error::{AppError, ErrorCode},
-	handlers::{auth as auth_handlers, dashboard, email, employees, health, paycheck_logs},
+	handlers::{
+		auth as auth_handlers, contacts, dashboard, email, employees, health, paycheck_logs,
+	},
 	state::AppState,
 };
 
@@ -46,6 +48,11 @@ pub fn build_app(state: AppState) -> Router {
 		.route(
 			"/api/employees/{id}",
 			put(employees::update).delete(employees::delete),
+		)
+		.route("/api/contacts", get(contacts::list).post(contacts::create))
+		.route(
+			"/api/contacts/{id}",
+			put(contacts::update).delete(contacts::delete),
 		)
 		.route(
 			"/api/paycheck-logs",

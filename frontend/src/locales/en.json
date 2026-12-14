@@ -39,7 +39,12 @@
 		"payrollBlurb": "Run pay periods and look back at past paychecks.",
 		"processPayrollDescription": "Enter loads and create paychecks",
 		"payrollHistoryDescription": "Find, edit, print and email past paychecks",
-		"main": "Main"
+		"main": "Main",
+		"organization": "Organization",
+		"organizationBlurb": "The people you work with and email.",
+		"contacts": "Contacts",
+		"contactsDescription": "People you email, and your mailing list",
+		"employeesDescription": "Your team, their pay rate and language"
 	},
 	"dashboard": {
 		"ytdSummary": "Year-to-Date Summary",
@@ -153,6 +158,25 @@
 		"language": "Email language",
 		"languageHint": "Paystubs emailed to this employee are written in this language."
 	},
+	"contacts": {
+		"add": "Add Contact",
+		"edit": "Edit Contact",
+		"firstName": "First Name",
+		"lastName": "Last Name",
+		"mailingList": "Mailing list",
+		"onMailingList": "On my mailing list",
+		"onMailingListHint": "Picked automatically when you email pay stubs.",
+		"language": "Email language",
+		"languageHint": "Emails to this contact are written in this language.",
+		"search": "Search contacts",
+		"empty": "No contacts yet.",
+		"noMatches": "No contacts match your search.",
+		"created": "Contact added",
+		"updated": "Contact updated",
+		"deleted": "Contact deleted",
+		"confirmDeleteTitle": "Delete contact?",
+		"confirmDelete": "{name} will be removed from your contacts."
+	},
 	"common": {
 		"edit": "Edit",
 		"delete": "Delete",
@@ -204,7 +228,9 @@
 		"PAYCHECK_NOT_COMPLETED": "Only a completed paycheck can be emailed.",
 		"OUTBOX_EMAIL_NOT_FOUND": "Email not found",
 		"EMAIL_NOT_RETRYABLE": "This email can't be sent again",
-		"RECIPIENT_NOT_ALLOWED": "An employee can only be sent their own pay stubs. Remove them, or pick only their paychecks."
+		"RECIPIENT_NOT_ALLOWED": "An employee can only be sent their own pay stubs. Remove them, or pick only their paychecks.",
+		"CONTACT_NOT_FOUND": "Contact not found.",
+		"CONTACT_EMAIL_TAKEN": "A contact with this email already exists."
 	},
 	"unsaved": {
 		"title": "Discard unsaved changes?",
@@ -215,7 +241,9 @@
 		"user": "User",
 		"employee": "Employee",
 		"typeHint": "Pick people, or type an address and press Enter.",
-		"invalidEmail": "Not a valid email: {emails}"
+		"invalidEmail": "Not a valid email: {emails}",
+		"contact": "Contact",
+		"mailingList": "Mailing list"
 	},
 	"settings": {
 		"monthlyTitle": "Monthly report",
@@ -299,13 +327,13 @@
 	"payments": {
 		"select": "Select",
 		"selectAll": "Select all completed on this page",
-		"onlyCompleted": "Only completed paychecks can be emailed",
 		"selected": "{count} selected",
 		"clearSelection": "Clear selection",
 		"paydayFrom": "Payday from",
 		"paydayTo": "Payday to",
 		"statusAll": "All",
 		"statusIncomplete": "Incomplete",
-		"statusCompleted": "Completed"
+		"statusCompleted": "Completed",
+		"draftHint": "Complete it to email it"
 	}
 }

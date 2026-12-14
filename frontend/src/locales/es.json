@@ -39,7 +39,12 @@
 		"payrollBlurb": "Procesa periodos de pago y revisa cheques anteriores.",
 		"processPayrollDescription": "Registra cargas y crea cheques de pago",
 		"payrollHistoryDescription": "Busca, edita, imprime y envía cheques anteriores",
-		"main": "Principal"
+		"main": "Principal",
+		"organization": "Organización",
+		"organizationBlurb": "Las personas con quienes trabajas y a quienes escribes.",
+		"contacts": "Contactos",
+		"contactsDescription": "Personas a quienes envías correos, y tu lista de correo",
+		"employeesDescription": "Tu equipo, su tarifa de pago e idioma"
 	},
 	"dashboard": {
 		"ytdSummary": "Resumen del Año",
@@ -153,6 +158,25 @@
 		"language": "Idioma de los correos",
 		"languageHint": "Los recibos de pago que se envíen a este empleado se escriben en este idioma."
 	},
+	"contacts": {
+		"add": "Agregar Contacto",
+		"edit": "Editar Contacto",
+		"firstName": "Nombre",
+		"lastName": "Apellido",
+		"mailingList": "Lista de correo",
+		"onMailingList": "En mi lista de correo",
+		"onMailingListHint": "Se selecciona automáticamente al enviar talones de pago.",
+		"language": "Idioma del correo",
+		"languageHint": "Los correos a este contacto se escriben en este idioma.",
+		"search": "Buscar contactos",
+		"empty": "Aún no hay contactos.",
+		"noMatches": "Ningún contacto coincide con tu búsqueda.",
+		"created": "Contacto agregado",
+		"updated": "Contacto actualizado",
+		"deleted": "Contacto eliminado",
+		"confirmDeleteTitle": "¿Eliminar contacto?",
+		"confirmDelete": "{name} se eliminará de tus contactos."
+	},
 	"common": {
 		"edit": "Editar",
 		"delete": "Eliminar",
@@ -204,7 +228,9 @@
 		"PAYCHECK_NOT_COMPLETED": "Solo se puede enviar por correo un pago completado.",
 		"OUTBOX_EMAIL_NOT_FOUND": "Correo no encontrado",
 		"EMAIL_NOT_RETRYABLE": "Este correo no se puede volver a enviar",
-		"RECIPIENT_NOT_ALLOWED": "A un empleado solo se le pueden enviar sus propios talones. Quítelo, o elija solo sus pagos."
+		"RECIPIENT_NOT_ALLOWED": "A un empleado solo se le pueden enviar sus propios talones. Quítelo, o elija solo sus pagos.",
+		"CONTACT_NOT_FOUND": "Contacto no encontrado.",
+		"CONTACT_EMAIL_TAKEN": "Ya existe un contacto con este correo."
 	},
 	"unsaved": {
 		"title": "¿Descartar cambios sin guardar?",
@@ -215,7 +241,9 @@
 		"user": "Usuario",
 		"employee": "Empleado",
 		"typeHint": "Elija personas, o escriba un correo y presione Enter.",
-		"invalidEmail": "Correo no válido: {emails}"
+		"invalidEmail": "Correo no válido: {emails}",
+		"contact": "Contacto",
+		"mailingList": "Lista de correo"
 	},
 	"settings": {
 		"monthlyTitle": "Reporte mensual",
@@ -299,13 +327,13 @@
 	"payments": {
 		"select": "Seleccionar",
 		"selectAll": "Seleccionar todos los completados de esta página",
-		"onlyCompleted": "Solo se pueden enviar pagos completados",
 		"selected": "{count} seleccionados",
 		"clearSelection": "Quitar selección",
 		"paydayFrom": "Día de pago desde",
 		"paydayTo": "Día de pago hasta",
 		"statusAll": "Todos",
 		"statusIncomplete": "Incompletos",
-		"statusCompleted": "Completados"
+		"statusCompleted": "Completados",
+		"draftHint": "Complétalo para enviarlo"
 	}
 }

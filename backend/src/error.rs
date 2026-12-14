@@ -37,6 +37,7 @@ pub enum ErrorCode {
 	// 404
 	NotFound,
 	EmployeeNotFound,
+	ContactNotFound,
 	PaycheckLogNotFound,
 	OutboxEmailNotFound,
 	// 405
@@ -45,6 +46,7 @@ pub enum ErrorCode {
 	DuplicateWeek,
 	PaycheckNotCompleted,
 	EmailNotRetryable,
+	ContactEmailTaken,
 	// 500 / 503
 	InternalError,
 	RequestTimeout,

@@ -14,7 +14,7 @@ use crate::{
 	models::paycheck_log::PaycheckStatus,
 	services::{
 		email_outbox::{self, Retry},
-		email_recipients::{self, Recipient},
+		email_recipients::{self, Picked, Recipient},
 		paystubs,
 	},
 	state::AppState,
@@ -27,7 +27,12 @@ async fn recipients(
 	to: &SendTo,
 	sender: &AuthUser,
 ) -> AppResult<Vec<Recipient>> {
-	let picked = email_recipients::resolve(conn, &to.user_ids, &to.employee_ids)
+	let picked = Picked {
+		user_ids: &to.user_ids,
+		employee_ids: &to.employee_ids,
+		contact_ids: &to.contact_ids,
+	};
+	let picked = email_recipients::resolve(conn, picked)
 		.await?
 		.ok_or_else(|| {
 			AppError::BadRequest(ErrorCode::RecipientNotFound, "Unknown recipient".into())
@@ -192,11 +197,17 @@ pub async fn send_monthly_report(
 
 	let mut tx = state.pool.begin().await?;
 	let recipients = match &body.user_ids {
-		Some(user_ids) => email_recipients::resolve(&mut tx, user_ids, &[])
-			.await?
-			.ok_or_else(|| {
-				AppError::BadRequest(ErrorCode::RecipientNotFound, "Unknown user id".into())
-			})?,
+		Some(user_ids) => email_recipients::resolve(
+			&mut tx,
+			Picked {
+				user_ids,
+				..Picked::default()
+			},
+		)
+		.await?
+		.ok_or_else(|| {
+			AppError::BadRequest(ErrorCode::RecipientNotFound, "Unknown user id".into())
+		})?,
 		None => email_recipients::monthly_report_recipients(&mut tx).await?,
 	};
 	if recipients.is_empty() {

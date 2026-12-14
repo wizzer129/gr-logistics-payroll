@@ -21,12 +21,25 @@ pub struct EmployeeOption {
 	pub email: String,
 }
 
-/// Everyone an email can go to: every user, and active employees that have an email.
+#[derive(Debug, Serialize, sqlx::FromRow)]
+#[serde(rename_all = "camelCase")]
+pub struct ContactOption {
+	pub id: Uuid,
+	pub first_name: String,
+	pub last_name: String,
+	pub email: String,
+	/// Picked by default when emailing pay stubs.
+	pub on_mailing_list: bool,
+}
+
+/// Everyone an email can go to: every user, active employees that have an email, and every
+/// contact.
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RecipientOptions {
 	pub users: Vec<UserOption>,
 	pub employees: Vec<EmployeeOption>,
+	pub contacts: Vec<ContactOption>,
 }
 
 #[derive(Debug, Deserialize, Serialize, Validate)]
@@ -36,7 +49,7 @@ pub struct MonthlyReportRecipients {
 	pub user_ids: Vec<Uuid>,
 }
 
-/// Who to email: picked users and/or employees, plus addresses typed in by hand (written in
+/// Who to email: picked users, employees and/or contacts, plus addresses typed in by hand (written in
 /// the sender's own language, since there's no saved one).
 #[derive(Debug, Deserialize, Validate)]
 #[serde(rename_all = "camelCase")]
@@ -47,6 +60,9 @@ pub struct SendTo {
 	#[serde(default)]
 	#[garde(skip)]
 	pub employee_ids: Vec<Uuid>,
+	#[serde(default)]
+	#[garde(skip)]
+	pub contact_ids: Vec<Uuid>,
 	#[serde(default)]
 	#[garde(length(max = MAX_TYPED_EMAILS), inner(email))]
 	pub emails: Vec<String>,

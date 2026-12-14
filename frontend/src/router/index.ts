@@ -64,6 +64,12 @@ const router = createRouter({
 			component: () => import('../views/EmployeesView.vue'),
 			meta: { requiresAuth: true, roles: ['admin'] },
 		},
+		{
+			path: '/contacts',
+			name: 'contacts',
+			component: () => import('../views/ContactsView.vue'),
+			meta: { requiresAuth: true, roles: ['admin'] },
+		},
 	],
 });
 

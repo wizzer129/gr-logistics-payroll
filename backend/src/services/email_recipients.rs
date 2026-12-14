@@ -1,5 +1,5 @@
-//! Who email can go to (EMAIL-SPEC.md §6): existing users and active employees with an email,
-//! each with the language their email is written in.
+//! Who email can go to (EMAIL-SPEC.md §6): existing users, active employees with an email and
+//! contacts, each with the language their email is written in.
 
 use std::collections::HashSet;
 
@@ -19,7 +19,17 @@ pub async fn options(pool: &PgPool) -> Result<RecipientOptions, sqlx::Error> {
 	)
 	.fetch_all(pool)
 	.await?;
-	Ok(RecipientOptions { users, employees })
+	let contacts = sqlx::query_as(
+		"SELECT id, first_name, last_name, email, on_mailing_list FROM contacts
+		 ORDER BY last_name, first_name",
+	)
+	.fetch_all(pool)
+	.await?;
+	Ok(RecipientOptions {
+		users,
+		employees,
+		contacts,
+	})
 }
 
 pub async fn set_user_locale(
@@ -86,14 +96,27 @@ pub struct Recipient {
 	pub locale: Locale,
 }
 
-/// Turns picked ids into addresses. `None` if any id isn't a user, or an active employee with
-/// an email. One person picked twice (e.g. as a user and as an employee with the same
-/// address) gets one email, in the first match's language.
+/// Picked recipients, by kind.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Picked<'a> {
+	pub user_ids: &'a [Uuid],
+	pub employee_ids: &'a [Uuid],
+	pub contact_ids: &'a [Uuid],
+}
+
+/// Turns picked ids into addresses. `None` if any id isn't a user, an active employee with
+/// an email, or a contact. One person picked twice (e.g. as a user and as a contact with the
+/// same address) gets one email, in the first match's language: users, then employees, then
+/// contacts.
 pub async fn resolve(
 	conn: &mut PgConnection,
-	user_ids: &[Uuid],
-	employee_ids: &[Uuid],
+	picked: Picked<'_>,
 ) -> Result<Option<Vec<Recipient>>, sqlx::Error> {
+	let Picked {
+		user_ids,
+		employee_ids,
+		contact_ids,
+	} = picked;
 	let users: Vec<(String, String)> =
 		sqlx::query_as("SELECT email, locale FROM users WHERE id = ANY($1) ORDER BY email")
 			.bind(user_ids)
@@ -107,8 +130,16 @@ pub async fn resolve(
 	.bind(employee_ids)
 	.fetch_all(&mut *conn)
 	.await?;
+	let contacts: Vec<(String, String)> =
+		sqlx::query_as("SELECT email, locale FROM contacts WHERE id = ANY($1) ORDER BY email")
+			.bind(contact_ids)
+			.fetch_all(&mut *conn)
+			.await?;
 
-	if users.len() as i64 != unique(user_ids) || employees.len() as i64 != unique(employee_ids) {
+	if users.len() as i64 != unique(user_ids)
+		|| employees.len() as i64 != unique(employee_ids)
+		|| contacts.len() as i64 != unique(contact_ids)
+	{
 		return Ok(None);
 	}
 
@@ -117,6 +148,7 @@ pub async fn resolve(
 		users
 			.into_iter()
 			.chain(employees)
+			.chain(contacts)
 			.filter(|(email, _)| seen.insert(email.to_lowercase()))
 			.map(|(email, locale)| Recipient {
 				email,

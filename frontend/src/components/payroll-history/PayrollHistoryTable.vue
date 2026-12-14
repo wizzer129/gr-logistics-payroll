@@ -64,14 +64,11 @@ function togglePage(): void {
 		<tbody>
 			<tr v-for="log in rows" :key="log.id">
 				<td class="select-cell">
-					<!-- Drafts can't be emailed, so they can't be picked either. -->
+					<!-- Drafts can't be emailed, so they have no checkbox (the status cell says why). -->
 					<v-checkbox-btn
+						v-if="canEmail(log)"
 						:model-value="selectedIds.includes(log.id)"
-						:disabled="!canEmail(log)"
-						:aria-label="
-							canEmail(log) ? t('payments.select') : t('payments.onlyCompleted')
-						"
-						:title="canEmail(log) ? undefined : t('payments.onlyCompleted')"
+						:aria-label="t('payments.select')"
 						density="compact"
 						@update:model-value="selectedIds = toggleId(selectedIds, log.id)"
 					/>
@@ -90,6 +87,10 @@ function togglePage(): void {
 						class="ml-1"
 						>{{ t('payment.lumpSum') }}</v-chip
 					>
+					<!-- Why this row has no checkbox. -->
+					<div v-if="!canEmail(log)" class="text-caption text-error">
+						{{ t('payments.draftHint') }}
+					</div>
 				</td>
 				<td class="text-right">{{ formatCurrency(log.employeeCut) }}</td>
 				<td>

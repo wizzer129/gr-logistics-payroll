@@ -7,9 +7,9 @@ import { emptySelection, recipientCount, type RecipientSelection } from '../../u
 import RecipientSelect from './RecipientSelect.vue';
 
 /**
- * Emails completed paycheck logs' pay stubs (PDFs attached) to picked users/employees, each
- * in their own language, and to typed-in addresses (EMAIL-SPEC.md §8). One log: its own
- * employee starts selected. Several: they go out in one email per recipient, and an employee
+ * Emails completed paycheck logs' pay stubs (PDFs attached) to picked users/employees/contacts,
+ * each in their own language, and to typed-in addresses (EMAIL-SPEC.md §8). The mailing list
+ * contacts start selected, and with one log, its own employee too. Several: they go out in one email per recipient, and an employee
  * is only offered when every log is theirs, so nobody gets someone else's pay.
  */
 export type EmailableLog = { id: string; employeeId: string };
@@ -95,6 +95,7 @@ async function send(): Promise<void> {
 					:label="t('emailPaystub.recipients')"
 					:employee-ids="offeredEmployees"
 					:preselect-employee-id="bulk ? undefined : logs[0]?.employeeId"
+					preselect-mailing-list
 					allow-typed
 				/>
 				<p

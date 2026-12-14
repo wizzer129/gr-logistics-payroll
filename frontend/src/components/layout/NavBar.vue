@@ -61,11 +61,25 @@ const navEntries: NavEntry[] = [
 		],
 	},
 	{
-		kind: 'link',
-		to: '/employees',
-		labelKey: 'nav.employees',
-		icon: 'mdi-account-group-outline',
+		kind: 'menu',
+		id: 'organization',
+		labelKey: 'nav.organization',
+		blurbKey: 'nav.organizationBlurb',
 		color: 'success',
+		pages: [
+			{
+				to: '/contacts',
+				labelKey: 'nav.contacts',
+				descriptionKey: 'nav.contactsDescription',
+				icon: 'mdi-card-account-mail-outline',
+			},
+			{
+				to: '/employees',
+				labelKey: 'nav.employees',
+				descriptionKey: 'nav.employeesDescription',
+				icon: 'mdi-account-group-outline',
+			},
+		],
 	},
 	{
 		kind: 'link',
@@ -75,9 +89,6 @@ const navEntries: NavEntry[] = [
 		color: 'warning',
 	},
 ];
-
-/** The mobile drawer lists every page flat. */
-const navLinks = navEntries.flatMap((entry) => (entry.kind === 'link' ? [entry] : entry.pages));
 
 const menus = computed(() =>
 	navEntries
@@ -147,7 +158,7 @@ async function onLogout(): Promise<void> {
 <template>
 	<!-- Mobile: title + menu button, the pages in a drawer. -->
 	<template v-if="mobile">
-		<v-app-bar :title="t('app.title')" elevation="0">
+		<v-app-bar elevation="0" border="b">
 			<template #prepend>
 				<v-app-bar-nav-icon
 					:aria-label="t('nav.openMenu')"
@@ -155,19 +166,50 @@ async function onLogout(): Promise<void> {
 					@click="drawerOpen = !drawerOpen"
 				/>
 			</template>
+			<v-app-bar-title>
+				<router-link to="/" class="logo">
+					<span class="logo-mark"
+						><v-icon icon="mdi-truck-fast-outline" size="20"
+					/></span>
+					{{ t('app.title') }}
+				</router-link>
+			</v-app-bar-title>
 		</v-app-bar>
 
 		<v-navigation-drawer v-model="drawerOpen" temporary>
-			<v-list nav>
-				<v-list-item
-					v-for="link in navLinks"
-					:key="link.to"
-					:to="link.to"
-					:prepend-icon="link.icon"
-					:prepend-gap="16"
-					:title="t(link.labelKey)"
-				/>
-			</v-list>
+			<!-- Same items as the desktop bar; a group's pages sit under its name. -->
+			<nav class="drawer-nav" :aria-label="t('nav.main')">
+				<template v-for="entry in navEntries" :key="entry.labelKey">
+					<router-link
+						v-if="entry.kind === 'link'"
+						:to="entry.to"
+						class="top"
+						:class="{ current: isCurrent(entry) }"
+						:style="{ '--c': `rgb(var(--v-theme-${entry.color}))` }"
+					>
+						{{ t(entry.labelKey) }}
+					</router-link>
+					<template v-else>
+						<div
+							class="group-label"
+							:style="{ '--c': `rgb(var(--v-theme-${entry.color}))` }"
+						>
+							{{ t(entry.labelKey) }}
+						</div>
+						<router-link
+							v-for="page in entry.pages"
+							:key="page.to"
+							:to="page.to"
+							class="top sub"
+							:class="{ current: route.path === page.to }"
+							:style="{ '--c': `rgb(var(--v-theme-${entry.color}))` }"
+						>
+							<v-icon :icon="page.icon" size="18" class="sub-icon" />
+							{{ t(page.labelKey) }}
+						</router-link>
+					</template>
+				</template>
+			</nav>
 
 			<template #append>
 				<div class="pa-4 d-flex flex-column ga-3">
@@ -182,9 +224,18 @@ async function onLogout(): Promise<void> {
 						/>
 						<ThemeToggle />
 					</div>
-					<v-btn variant="outlined" block prepend-icon="mdi-logout" @click="onLogout">{{
-						t('auth.logout')
-					}}</v-btn>
+					<!-- Flat, not the global default: a solid button like the desktop bar's. -->
+					<v-btn
+						color="primary"
+						variant="flat"
+						block
+						size="large"
+						rounded="lg"
+						prepend-icon="mdi-logout"
+						class="drawer-logout"
+						@click="onLogout"
+						>{{ t('auth.logout') }}</v-btn
+					>
 				</div>
 			</template>
 		</v-navigation-drawer>
@@ -357,6 +408,54 @@ async function onLogout(): Promise<void> {
 .cta:focus-visible {
 	outline: 3px solid var(--c, rgb(var(--v-theme-primary)));
 	outline-offset: 2px;
+}
+
+.drawer-nav {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 12px;
+}
+
+/* A group's name: a small heading over its pages, with the group's dot. */
+.group-label {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 14px 14px 4px;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	opacity: var(--v-medium-emphasis-opacity);
+}
+
+.group-label::before {
+	content: '';
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+	background: var(--c);
+}
+
+/* A group's pages: their icon in the group's color in place of the dot. */
+.top.sub {
+	padding-left: 24px;
+	gap: 10px;
+}
+
+.top.sub::before {
+	display: none;
+}
+
+.sub-icon {
+	color: var(--c);
+}
+
+.drawer-logout {
+	font-weight: 600;
+	letter-spacing: normal;
+	text-transform: none;
 }
 
 .actions {

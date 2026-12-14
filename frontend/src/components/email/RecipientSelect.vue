@@ -7,13 +7,15 @@ import {
 	fromKeys,
 	isEmail,
 	toKeys,
+	withPreselected,
 	type RecipientOptions,
 	type RecipientSelection,
 } from '../../utils/recipients';
 
 /**
- * Pick who an email goes to: users and/or employees with an email (EMAIL-SPEC.md §6), and,
- * with `allowTyped`, addresses typed in by hand (Enter, comma or space adds one).
+ * Pick who an email goes to: users, employees with an email and contacts (EMAIL-SPEC.md §6),
+ * and, with `allowTyped`, addresses typed in by hand (Enter, comma or space adds one). Typing
+ * searches names and addresses.
  */
 const selection = defineModel<RecipientSelection>({ required: true });
 const props = defineProps<{
@@ -24,6 +26,8 @@ const props = defineProps<{
 	employeeIds?: string[];
 	/** Starts this employee selected, if they can receive email (e.g. the paystub's own). */
 	preselectEmployeeId?: string;
+	/** Starts the contacts on the mailing list selected (emailing pay stubs). */
+	preselectMailingList?: boolean;
 }>();
 
 const { t } = useI18n();
@@ -35,14 +39,12 @@ onMounted(async () => {
 	loading.value = true;
 	try {
 		options.value = await apiJson<RecipientOptions>('/api/email/recipient-options');
-		const preselect = props.preselectEmployeeId;
-		const canReceive = employees.value.some((employee) => employee.id === preselect);
-		if (preselect && canReceive && !selection.value.employeeIds.includes(preselect)) {
-			selection.value = {
-				...selection.value,
-				employeeIds: [...selection.value.employeeIds, preselect],
-			};
-		}
+		selection.value = withPreselected(selection.value, {
+			employees: employees.value,
+			contacts: contacts.value,
+			employeeId: props.preselectEmployeeId,
+			mailingList: props.preselectMailingList,
+		});
 	} catch (error) {
 		toast.fromError(error);
 	} finally {
@@ -56,6 +58,8 @@ const employees = computed(() => {
 	return options.value.employees.filter((employee) => !allowed || allowed.includes(employee.id));
 });
 
+const contacts = computed(() => (!options.value || props.usersOnly ? [] : options.value.contacts));
+
 const items = computed(() => {
 	if (!options.value) return [];
 	const users = options.value.users.map((user) => ({
@@ -68,11 +72,19 @@ const items = computed(() => {
 		value: `employee:${employee.id}`,
 		subtitle: `${t('recipients.employee')} · ${employee.email}`,
 	}));
-	return [...users, ...employeeItems];
+	const contactItems = contacts.value.map((contact) => ({
+		title: `${contact.firstName} ${contact.lastName}`,
+		value: `contact:${contact.id}`,
+		subtitle: `${t(contact.onMailingList ? 'recipients.mailingList' : 'recipients.contact')} · ${contact.email}`,
+	}));
+	return [...users, ...employeeItems, ...contactItems];
 });
 
-// Show each item's kind (and an employee's address) under its name.
+// Show each item's kind (and a person's address) under its name.
 const itemProps = (item: { subtitle?: string }) => ({ subtitle: item.subtitle });
+
+// Typing matches a name or an address (the subtitle holds employees' and contacts').
+const filterKeys = ['title', 'subtitle'];
 
 const keys = computed({
 	get: () => toKeys(selection.value),
@@ -101,6 +113,7 @@ defineExpose({ isValid: computed(() => invalidTyped.value.length === 0) });
 		:loading="loading"
 		:hint="t('recipients.typeHint')"
 		:error-messages="errorMessages"
+		:filter-keys="filterKeys"
 		:delimiters="[',', ' ', ';']"
 		:return-object="false"
 		persistent-hint
@@ -113,6 +126,7 @@ defineExpose({ isValid: computed(() => invalidTyped.value.length === 0) });
 		v-model="keys"
 		:items="items"
 		:item-props="itemProps"
+		:filter-keys="filterKeys"
 		:label="label"
 		:loading="loading"
 		multiple

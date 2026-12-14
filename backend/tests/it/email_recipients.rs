@@ -5,7 +5,7 @@ use crate::common::{app_with_db, insert_user, login, send};
 use axum::Router;
 use gr_logistics::{
 	locale::Locale,
-	services::email_recipients::{self, Recipient},
+	services::email_recipients::{self, Picked, Recipient},
 };
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -70,6 +70,80 @@ async fn options_list_users_and_employees_that_can_receive_email(pool: PgPool) {
 		body["employees"],
 		json!([{ "id": ana, "firstName": "Ana", "lastName": "Test", "email": "ana@example.com" }]),
 		"no employee without an email, none inactive"
+	);
+	assert_eq!(body["contacts"], json!([]));
+
+	let (_, rosa) = ctx
+		.call(
+			"POST",
+			"/api/contacts",
+			Some(json!({ "firstName": "Rosa", "lastName": "Vega",
+				"email": "rosa@example.com", "onMailingList": true })),
+		)
+		.await;
+	let (_, body) = ctx.call("GET", "/api/email/recipient-options", None).await;
+	assert_eq!(
+		body["contacts"],
+		json!([{ "id": rosa["id"], "firstName": "Rosa", "lastName": "Vega",
+			"email": "rosa@example.com", "onMailingList": true }])
+	);
+}
+
+#[sqlx::test(migrations = false)]
+async fn picked_contacts_resolve_in_their_language_after_users(pool: PgPool) {
+	let ctx = Ctx::new(pool).await;
+	let contact = |first: &'static str, email: &'static str| {
+		let ctx = &ctx;
+		async move {
+			let (status, body) = ctx
+				.call(
+					"POST",
+					"/api/contacts",
+					Some(json!({ "firstName": first, "lastName": "C", "email": email,
+						"locale": "es" })),
+				)
+				.await;
+			assert_eq!(status, 201, "{body:?}");
+			body["id"].as_str().unwrap().parse::<Uuid>().unwrap()
+		}
+	};
+	let rosa = contact("Rosa", "rosa@example.com").await;
+	let admin_too = contact("Admin", "Admin@Example.com").await;
+
+	let mut conn = ctx.pool.acquire().await.unwrap();
+	let picked = Picked {
+		user_ids: &[ctx.admin],
+		contact_ids: &[rosa, admin_too],
+		..Picked::default()
+	};
+	let resolved = email_recipients::resolve(&mut conn, picked)
+		.await
+		.unwrap()
+		.unwrap();
+	assert_eq!(
+		resolved,
+		[
+			Recipient {
+				email: "admin@example.com".into(),
+				locale: Locale::En
+			},
+			Recipient {
+				email: "rosa@example.com".into(),
+				locale: Locale::Es
+			},
+		],
+		"the user wins over a contact with the same address"
+	);
+
+	let unknown = Picked {
+		contact_ids: &[Uuid::new_v4()],
+		..Picked::default()
+	};
+	assert!(
+		email_recipients::resolve(&mut conn, unknown)
+			.await
+			.unwrap()
+			.is_none()
 	);
 }
 
@@ -264,7 +338,12 @@ async fn picked_ids_resolve_to_addresses_in_each_recipients_language(pool: PgPoo
 		.await;
 
 	let mut conn = ctx.pool.acquire().await.unwrap();
-	let resolved = email_recipients::resolve(&mut conn, &[ctx.admin], &[ana, same_as_admin])
+	let picked = Picked {
+		user_ids: &[ctx.admin],
+		employee_ids: &[ana, same_as_admin],
+		..Picked::default()
+	};
+	let resolved = email_recipients::resolve(&mut conn, picked)
 		.await
 		.unwrap()
 		.unwrap();
@@ -289,10 +368,17 @@ async fn picked_ids_resolve_to_addresses_in_each_recipients_language(pool: PgPoo
 		(vec![], vec![gone]),
 	] {
 		assert!(
-			email_recipients::resolve(&mut conn, &users, &employees)
-				.await
-				.unwrap()
-				.is_none(),
+			email_recipients::resolve(
+				&mut conn,
+				Picked {
+					user_ids: &users,
+					employee_ids: &employees,
+					..Picked::default()
+				}
+			)
+			.await
+			.unwrap()
+			.is_none(),
 			"{users:?} {employees:?}"
 		);
 	}

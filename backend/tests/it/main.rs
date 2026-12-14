@@ -6,6 +6,7 @@ mod common;
 
 mod auth;
 mod cleanup;
+mod contacts;
 mod dashboard;
 mod email;
 mod email_recipients;

@@ -2,6 +2,7 @@
 //! frontend contract is camelCase keys, money as JSON numbers, dates as "YYYY-MM-DD".
 
 pub mod auth;
+pub mod contact;
 pub mod dashboard;
 pub mod email;
 pub mod employee;

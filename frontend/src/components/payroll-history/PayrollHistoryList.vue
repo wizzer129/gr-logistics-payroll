@@ -24,13 +24,15 @@ const { t, locale } = useI18n();
 	<v-list class="rounded" lines="two">
 		<v-list-item v-for="log in rows" :key="log.id">
 			<template #prepend>
+				<!-- Drafts can't be emailed, so they have no checkbox; the space keeps names lined up. -->
 				<v-checkbox-btn
+					v-if="canEmail(log)"
 					:model-value="selectedIds.includes(log.id)"
-					:disabled="!canEmail(log)"
-					:aria-label="canEmail(log) ? t('payments.select') : t('payments.onlyCompleted')"
+					:aria-label="t('payments.select')"
 					class="mr-2"
 					@update:model-value="selectedIds = toggleId(selectedIds, log.id)"
 				/>
+				<div v-else class="checkbox-space mr-2" />
 			</template>
 			<v-list-item-title>{{ log.firstName }} {{ log.lastName }}</v-list-item-title>
 			<v-list-item-subtitle>
@@ -49,6 +51,10 @@ const { t, locale } = useI18n();
 					>{{ t('payment.lumpSum') }}</v-chip
 				>
 			</div>
+			<!-- Why this row has no checkbox. -->
+			<div v-if="!canEmail(log)" class="text-caption text-error mt-1">
+				{{ t('payments.draftHint') }}
+			</div>
 			<template #append>
 				<PaycheckRowActions
 					:log="log"
@@ -61,3 +67,10 @@ const { t, locale } = useI18n();
 		</v-list-item>
 	</v-list>
 </template>
+
+<style scoped>
+/* A v-checkbox-btn's width. */
+.checkbox-space {
+	width: 40px;
+}
+</style>

@@ -373,6 +373,34 @@ async fn an_employee_only_gets_their_own_stubs_in_a_bulk_send(pool: PgPool) {
 	assert_eq!(status, 202, "{body:?}");
 }
 
+/// A contact isn't one of the employees, so, like a typed address, they can get anyone's.
+#[sqlx::test(migrations = false)]
+async fn a_contact_gets_a_bulk_send_of_several_employees_stubs(pool: PgPool) {
+	let ctx = Ctx::new(pool).await;
+	let luis = ctx.employee("Luis", "luis@example.com").await;
+	let anas = ctx.paycheck(true).await;
+	let luiss = ctx.paycheck_for(luis, "2026-10-11", true).await;
+	let (_, rosa) = ctx
+		.call(
+			"POST",
+			"/api/contacts",
+			json!({ "firstName": "Rosa", "lastName": "Vega", "email": "rosa@example.com",
+				"onMailingList": true }),
+		)
+		.await;
+
+	let (status, body) = ctx
+		.bulk(&[anas, luiss], json!({ "contactIds": [rosa["id"]] }))
+		.await;
+	assert_eq!(status, 202, "{body:?}");
+
+	ctx.deliver().await;
+	let sent = ctx.sender.sent();
+	assert_eq!(sent.len(), 1);
+	assert_eq!(sent[0].to, "rosa@example.com");
+	assert_eq!(sent[0].attachments.len(), 2);
+}
+
 #[sqlx::test(migrations = false)]
 async fn a_bulk_email_leaves_out_logs_deleted_before_it_went_out(pool: PgPool) {
 	let ctx = Ctx::new(pool).await;

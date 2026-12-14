@@ -2,6 +2,7 @@
 //! callers compose them into one atomic unit.
 
 pub mod audit;
+pub mod contacts;
 pub mod dashboard;
 pub mod email_outbox;
 pub mod email_recipients;

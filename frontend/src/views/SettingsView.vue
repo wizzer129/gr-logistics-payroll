@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useUnsavedChanges } from '../composables/useUnsavedChanges';
 import { useToastStore } from '../store/toast-store';
 import { apiJson } from '../utils/api';
-import type { RecipientSelection } from '../utils/recipients';
+import { emptySelection, type RecipientSelection } from '../utils/recipients';
 import MonthlyReportSendCard from '../components/email/MonthlyReportSendCard.vue';
 import RecipientSelect from '../components/email/RecipientSelect.vue';
 import SentEmailsCard from '../components/email/SentEmailsCard.vue';
@@ -14,7 +14,7 @@ const { t } = useI18n();
 const toast = useToastStore();
 
 // Monthly report recipients: users only (the report shows everyone's pay).
-const recipients = ref<RecipientSelection>({ userIds: [], employeeIds: [], emails: [] });
+const recipients = ref<RecipientSelection>(emptySelection());
 const saved = ref<string[]>([]);
 const loading = ref(false);
 const saving = ref(false);
@@ -32,7 +32,7 @@ onMounted(async () => {
 		const { userIds } = await apiJson<{ userIds: string[] }>(
 			'/api/email/monthly-report/recipients',
 		);
-		recipients.value = { userIds, employeeIds: [], emails: [] };
+		recipients.value = { ...emptySelection(), userIds };
 		saved.value = userIds;
 	} catch (error) {
 		toast.fromError(error);
@@ -52,7 +52,7 @@ async function save(): Promise<void> {
 				body: JSON.stringify({ userIds: recipients.value.userIds }),
 			},
 		);
-		recipients.value = { userIds, employeeIds: [], emails: [] };
+		recipients.value = { ...emptySelection(), userIds };
 		saved.value = userIds;
 		toast.success(t('settings.monthlySaved'));
 	} catch (error) {

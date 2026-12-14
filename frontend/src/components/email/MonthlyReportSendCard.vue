@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useToastStore } from '../../store/toast-store';
 import { apiJson } from '../../utils/api';
 import { currentMonth, previousMonth } from '../../utils/month';
-import type { RecipientSelection } from '../../utils/recipients';
+import { emptySelection, type RecipientSelection } from '../../utils/recipients';
 import RecipientSelect from './RecipientSelect.vue';
 
 /**
@@ -17,7 +17,7 @@ const { t } = useI18n();
 const toast = useToastStore();
 
 const month = ref(previousMonth());
-const recipients = ref<RecipientSelection>({ userIds: [], employeeIds: [], emails: [] });
+const recipients = ref<RecipientSelection>(emptySelection());
 const sending = ref(false);
 const maxMonth = currentMonth();
 
@@ -34,7 +34,7 @@ async function send(): Promise<void> {
 			}),
 		});
 		toast.success(t('monthlyReport.queued', { count: outboxIds.length }, outboxIds.length));
-		recipients.value = { userIds: [], employeeIds: [], emails: [] };
+		recipients.value = emptySelection();
 		emit('queued');
 	} catch (error) {
 		toast.fromError(error);
