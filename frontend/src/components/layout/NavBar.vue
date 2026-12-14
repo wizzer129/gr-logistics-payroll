@@ -7,6 +7,7 @@ import { useAuthStore } from '../../store/auth-store';
 import { setLocale } from '../../plugins/i18n';
 import ThemeToggle from './ThemeToggle.vue';
 import MegaMenuPanel from './MegaMenuPanel.vue';
+import AppLogo from './AppLogo.vue';
 import LanguageSelect from '../common/LanguageSelect.vue';
 
 const { t, locale } = useI18n();
@@ -167,12 +168,7 @@ async function onLogout(): Promise<void> {
 				/>
 			</template>
 			<v-app-bar-title>
-				<router-link to="/" class="logo">
-					<span class="logo-mark"
-						><v-icon icon="mdi-truck-fast-outline" size="20"
-					/></span>
-					{{ t('app.title') }}
-				</router-link>
+				<router-link to="/" class="logo-link"><AppLogo /></router-link>
 			</v-app-bar-title>
 		</v-app-bar>
 
@@ -245,12 +241,7 @@ async function onLogout(): Promise<void> {
 	<template v-else>
 		<v-app-bar :height="NAV_HEIGHT" elevation="0" border="b" class="desktop-bar">
 			<div class="bar">
-				<router-link to="/" class="logo">
-					<span class="logo-mark"
-						><v-icon icon="mdi-truck-fast-outline" size="20"
-					/></span>
-					{{ t('app.title') }}
-				</router-link>
+				<router-link to="/" class="logo-link"><AppLogo /></router-link>
 
 				<nav class="top-nav" :aria-label="t('nav.main')">
 					<template v-for="entry in navEntries" :key="entry.labelKey">
@@ -336,26 +327,9 @@ async function onLogout(): Promise<void> {
 	padding: 0 max(3vw, 16px);
 }
 
-.logo {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	font-weight: 800;
-	font-size: 20px;
-	letter-spacing: -0.01em;
+.logo-link {
 	color: inherit;
 	text-decoration: none;
-	white-space: nowrap;
-}
-
-.logo-mark {
-	width: 32px;
-	height: 32px;
-	border-radius: 9px;
-	display: grid;
-	place-items: center;
-	background: rgb(var(--v-theme-primary));
-	color: rgb(var(--v-theme-on-primary));
 }
 
 .top-nav {

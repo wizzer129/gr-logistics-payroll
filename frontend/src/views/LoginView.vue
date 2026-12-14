@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '../store/auth-store';
 import { ApiError } from '../utils/api';
 import ThemeToggle from '../components/layout/ThemeToggle.vue';
+import AppLogo from '../components/layout/AppLogo.vue';
 import PasswordField from '../components/common/PasswordField.vue';
 
 const { t } = useI18n();
@@ -43,7 +44,10 @@ async function onSubmit(): Promise<void> {
 <template>
 	<ThemeToggle class="position-fixed top-0 right-0 ma-2" />
 	<v-container class="fill-height" max-width="420">
-		<v-card class="w-100 pa-2 pa-sm-4" :title="t('app.title')" rounded="lg">
+		<v-card class="w-100 pa-2 pa-sm-4" rounded="lg">
+			<h1 class="d-flex justify-center pt-4 pb-2">
+				<AppLogo large />
+			</h1>
 			<v-form @submit.prevent="onSubmit">
 				<v-card-text>
 					<v-text-field v-model="email" :label="t('auth.email')" type="email" required />
