@@ -34,7 +34,12 @@
 		"openMenu": "Abrir menú de navegación",
 		"toggleTheme": "Alternar modo oscuro",
 		"settings": "Configuración",
-		"payrollHistory": "Historial de Nómina"
+		"payrollHistory": "Historial de Nómina",
+		"payroll": "Nómina",
+		"payrollBlurb": "Procesa periodos de pago y revisa cheques anteriores.",
+		"processPayrollDescription": "Registra cargas y crea cheques de pago",
+		"payrollHistoryDescription": "Busca, edita, imprime y envía cheques anteriores",
+		"main": "Principal"
 	},
 	"dashboard": {
 		"ytdSummary": "Resumen del Año",
@@ -287,7 +292,8 @@
 			"catppuccin": "Catppuccin Frappé",
 			"dracula": "Dracula",
 			"autumn": "Otoño",
-			"stormy": "Coral Tormentoso"
+			"stormy": "Coral Tormentoso",
+			"transit": "Tránsito"
 		}
 	},
 	"payments": {

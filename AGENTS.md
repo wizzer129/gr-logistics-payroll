@@ -171,7 +171,7 @@ Designed in [EMAIL-SPEC.md](./EMAIL-SPEC.md); that file tracks which phases are 
 - Money is always displayed via the i18n currency number format (`n(value, 'currency')`),
   never hand-formatted with a literal `$`.
 - Themes are a **family** × a **mode**. The family (`default`, `catppuccin`, `dracula`,
-  `autumn`, `stormy` — palettes in `frontend/src/plugins/themes.ts`) is per user: picked in Settings,
+  `autumn`, `stormy`, `transit` — palettes in `frontend/src/plugins/themes.ts`) is per user: picked in Settings,
   saved as `users.theme` via `PUT /api/auth/me/theme`, cached in `localStorage`. Light/dark
   is per device (`localStorage`, the app bar toggle). Every family has both variants. Use the
   helpers in `frontend/src/plugins/vuetify.ts` (`currentMode()`/`setMode()`/`toggleTheme()`,

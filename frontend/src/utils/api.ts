@@ -20,10 +20,36 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
 	}
 }
 
-/** Like `apiFetch`, but a non-2xx response throws `ApiError` too. */
+/** The 401 codes that mean the session cookie is missing or no longer valid. */
+const SESSION_LOST_CODES = new Set(['NOT_AUTHENTICATED', 'SESSION_EXPIRED']);
+
+let sessionLostHandler: (() => void) | null = null;
+
+/**
+ * Registers what to do when a request comes back 401 because the session is gone (expired
+ * while the tab sat open, say): `main.ts` signs the user out and sends them to login. Kept
+ * as a hook so this module doesn't import the auth store or the router.
+ */
+export function onSessionLost(handler: () => void): void {
+	sessionLostHandler = handler;
+}
+
+/** True for the error of a request that failed because the session is gone. */
+export function isSessionLost(error: unknown): boolean {
+	return error instanceof ApiError && SESSION_LOST_CODES.has(error.code);
+}
+
+/**
+ * Like `apiFetch`, but a non-2xx response throws `ApiError` too. A 401 for a lost session
+ * also runs the `onSessionLost` handler before throwing.
+ */
 export async function apiRequest(path: string, init: RequestInit = {}): Promise<Response> {
 	const response = await apiFetch(path, init);
-	if (!response.ok) throw await apiError(response);
+	if (!response.ok) {
+		const error = await apiError(response);
+		if (response.status === 401 && isSessionLost(error)) sessionLostHandler?.();
+		throw error;
+	}
 	return response;
 }
 

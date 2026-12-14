@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { nextTick, onMounted } from 'vue';
 import { useAuthStore } from './store/auth-store';
 import { useToastStore } from './store/toast-store';
 import NavBar from './components/layout/NavBar.vue';
@@ -6,6 +7,13 @@ import ConfirmDialog from './components/common/ConfirmDialog.vue';
 
 const auth = useAuthStore();
 const toast = useToastStore();
+
+// <v-snackbar-queue> only notices toasts added after it mounts, so re-add any queued during
+// boot (e.g. "session expired" from the start-up session check).
+onMounted(() => {
+	const queued = toast.queue.splice(0);
+	if (queued.length) void nextTick(() => toast.queue.push(...queued));
+});
 </script>
 
 <template>

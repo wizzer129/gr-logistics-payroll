@@ -157,6 +157,18 @@ async fn a_user_saves_their_own_theme(pool: PgPool) {
 		.await;
 	assert_eq!(status, 204);
 
+	// Added by migration 0018, which widens 0016's.
+	let (status, _) = ctx
+		.call(
+			"PUT",
+			"/api/auth/me/theme",
+			Some(json!({ "theme": "transit" })),
+		)
+		.await;
+	assert_eq!(status, 204);
+	let (_, me) = ctx.call("GET", "/api/auth/me", None).await;
+	assert_eq!(me["theme"], "transit");
+
 	let (status, body) = ctx
 		.call(
 			"PUT",

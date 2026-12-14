@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '../store/auth-store';
 import { ApiError } from '../utils/api';
@@ -9,6 +9,7 @@ import PasswordField from '../components/common/PasswordField.vue';
 
 const { t } = useI18n();
 const router = useRouter();
+const route = useRoute();
 const auth = useAuthStore();
 
 const email = ref('');
@@ -22,7 +23,14 @@ async function onSubmit(): Promise<void> {
 
 	try {
 		await auth.login(email.value, password.value);
-		await router.push({ name: 'dashboard' });
+		// Back to the page they were on when sent here (an expired session, a bookmark).
+		// Only an in-app path: `//host` would leave the site.
+		const redirect = route.query.redirect;
+		const back =
+			typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')
+				? redirect
+				: { name: 'dashboard' };
+		await router.push(back);
 	} catch (e) {
 		// A non-API failure (offline, CORS) has an untranslated browser message.
 		error.value = e instanceof ApiError ? e.message : t('auth.loginFailed');

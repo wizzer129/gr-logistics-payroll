@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
-import { ApiError } from '../utils/api';
+import { ApiError, isSessionLost } from '../utils/api';
 
 export type ToastColor = 'success' | 'error' | 'info' | 'warning';
 
@@ -23,10 +23,12 @@ export const useToastStore = defineStore('toast', () => {
 	/**
 	 * For a failed API call's catch block: shows an `ApiError` (already translated, with its
 	 * code) as an error toast. Anything else is a bug, not an API failure — rethrown so it
-	 * still surfaces in the console.
+	 * still surfaces in the console. A lost session is skipped: the auth store already says
+	 * so once, however many requests failed with it.
 	 */
 	function fromError(error: unknown): void {
 		if (!(error instanceof ApiError)) throw error;
+		if (isSessionLost(error)) return;
 		show(error.message, 'error');
 	}
 

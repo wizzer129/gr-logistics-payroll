@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
-/// Mirrors `users.theme`'s CHECK (migrations 0015, 0016) and `ThemeFamily` in the frontend.
+/// Mirrors `users.theme`'s CHECK (migrations 0015, 0016, 0018) and `ThemeFamily` in the frontend.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Theme {
@@ -13,6 +13,7 @@ pub enum Theme {
 	Dracula,
 	Autumn,
 	Stormy,
+	Transit,
 }
 
 impl Theme {
@@ -23,6 +24,7 @@ impl Theme {
 			Self::Dracula => "dracula",
 			Self::Autumn => "autumn",
 			Self::Stormy => "stormy",
+			Self::Transit => "transit",
 		}
 	}
 
@@ -33,6 +35,7 @@ impl Theme {
 			"dracula" => Some(Self::Dracula),
 			"autumn" => Some(Self::Autumn),
 			"stormy" => Some(Self::Stormy),
+			"transit" => Some(Self::Transit),
 			_ => None,
 		}
 	}

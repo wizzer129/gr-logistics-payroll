@@ -44,3 +44,37 @@ describe('apiFetch', () => {
 		});
 	});
 });
+
+describe('apiRequest session loss', () => {
+	function respond(status: number, code: string) {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn().mockResolvedValue(Response.json({ error: 'x', code }, { status })),
+		);
+	}
+
+	test('a 401 for an expired session runs the onSessionLost handler, then throws', async () => {
+		const { apiRequest, onSessionLost, isSessionLost } = await loadApi('');
+		const handler = vi.fn();
+		onSessionLost(handler);
+		respond(401, 'SESSION_EXPIRED');
+
+		const error = await apiRequest('/api/employees').catch((e: unknown) => e);
+
+		expect(handler).toHaveBeenCalledOnce();
+		expect(isSessionLost(error)).toBe(true);
+	});
+
+	test('wrong credentials and other errors leave the session alone', async () => {
+		const { apiRequest, onSessionLost } = await loadApi('');
+		const handler = vi.fn();
+		onSessionLost(handler);
+
+		respond(401, 'INVALID_CREDENTIALS');
+		await expect(apiRequest('/api/auth/login')).rejects.toThrow();
+		respond(403, 'FORBIDDEN');
+		await expect(apiRequest('/api/employees')).rejects.toThrow();
+
+		expect(handler).not.toHaveBeenCalled();
+	});
+});

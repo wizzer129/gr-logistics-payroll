@@ -34,7 +34,12 @@
 		"openMenu": "Open navigation menu",
 		"toggleTheme": "Toggle dark mode",
 		"settings": "Settings",
-		"payrollHistory": "Payroll History"
+		"payrollHistory": "Payroll History",
+		"payroll": "Payroll",
+		"payrollBlurb": "Run pay periods and look back at past paychecks.",
+		"processPayrollDescription": "Enter loads and create paychecks",
+		"payrollHistoryDescription": "Find, edit, print and email past paychecks",
+		"main": "Main"
 	},
 	"dashboard": {
 		"ytdSummary": "Year-to-Date Summary",
@@ -287,7 +292,8 @@
 			"catppuccin": "Catppuccin Frappé",
 			"dracula": "Dracula",
 			"autumn": "Autumn",
-			"stormy": "Stormy Coral"
+			"stormy": "Stormy Coral",
+			"transit": "Transit"
 		}
 	},
 	"payments": {

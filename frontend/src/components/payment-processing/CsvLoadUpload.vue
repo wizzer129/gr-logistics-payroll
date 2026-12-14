@@ -69,8 +69,10 @@ function onDelete(): void {
 			v-model="file"
 			:label="t('payment.uploadCsv')"
 			accept=".csv,text/csv"
-			prepend-icon="mdi-file-delimited"
 			:clearable="false"
+			variant="solo-filled"
+			prepend-icon=""
+			prepend-inner-icon="mdi-paperclip"
 		/>
 		<v-alert v-if="error" type="error" density="compact" class="mb-4">{{ error }}</v-alert>
 		<v-row dense>

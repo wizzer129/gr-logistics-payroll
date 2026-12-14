@@ -24,6 +24,13 @@ describe('toast store', () => {
 		expect(toast.queue).toEqual([{ text: 'heads up', color: 'warning', timeout: 8000 }]);
 	});
 
+	test('fromError() skips a lost session (the auth store says it once)', () => {
+		const toast = useToastStore();
+		toast.fromError(new ApiError('SESSION_EXPIRED', 'expired'));
+		toast.fromError(new ApiError('NOT_AUTHENTICATED', 'no session'));
+		expect(toast.queue).toEqual([]);
+	});
+
 	test('fromError() toasts an ApiError and rethrows anything else', () => {
 		const toast = useToastStore();
 		toast.fromError(new ApiError('DUPLICATE_WEEK', 'Already paid. [DUPLICATE_WEEK]'));

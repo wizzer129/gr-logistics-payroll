@@ -3,10 +3,10 @@ import type { ThemeDefinition } from 'vuetify';
 /**
  * The color themes a user can pick in Settings (saved per user, `users.theme`). Each family
  * has a light and a dark variant, so the app bar's dark-mode toggle works with any of them.
- * Mirrors the backend's `theme::Theme` and `users.theme`'s CHECK (migrations 0015, 0016) —
+ * Mirrors the backend's `theme::Theme` and `users.theme`'s CHECK (migrations 0015, 0016, 0018) —
  * add a family in all three.
  */
-export type ThemeFamily = 'default' | 'catppuccin' | 'dracula' | 'autumn' | 'stormy';
+export type ThemeFamily = 'default' | 'catppuccin' | 'dracula' | 'autumn' | 'stormy' | 'transit';
 export type ThemeMode = 'light' | 'dark';
 
 export const THEME_FAMILIES: ThemeFamily[] = [
@@ -15,6 +15,7 @@ export const THEME_FAMILIES: ThemeFamily[] = [
 	'dracula',
 	'autumn',
 	'stormy',
+	'transit',
 ];
 
 /** The Vuetify theme name for a family in a mode. `default` is Vuetify's own `light`/`dark`. */
@@ -185,6 +186,49 @@ const stormyDark: ThemeDefinition = {
 	},
 };
 
+// Transit: a transit map — crisp white / near-black with bold line colors (red, blue, amber,
+// green), from the nav bar design it came with. Info is a cyan addition so it doesn't repeat
+// primary's blue; the dark variant brightens the blue a little to stay readable as text.
+const transitLight: ThemeDefinition = {
+	dark: false,
+	colors: {
+		background: '#ffffff',
+		surface: '#ffffff',
+		'surface-bright': '#f4f6f8', // tile
+		'surface-variant': '#111418', // ink
+		'on-surface-variant': '#ffffff',
+		'on-background': '#111418',
+		'on-surface': '#111418',
+		primary: '#0a5cff', // blue line
+		secondary: '#5b636c', // mute
+		error: '#e6261f', // red line
+		info: '#0091b3',
+		success: '#00a05a', // green line
+		warning: '#ffb400', // amber line
+		'on-warning': '#111418',
+	},
+};
+
+const transitDark: ThemeDefinition = {
+	dark: true,
+	colors: {
+		background: '#0e1116',
+		surface: '#151a20', // panel
+		'surface-bright': '#1c222a', // tile
+		'surface-variant': '#eef1f4',
+		'on-surface-variant': '#151a20',
+		'on-background': '#eef1f4',
+		'on-surface': '#eef1f4',
+		primary: '#3d7dff', // blue line
+		secondary: '#9aa3ad', // mute
+		error: '#e6261f', // red line
+		info: '#2bb5d6',
+		success: '#00a05a', // green line
+		warning: '#ffb400', // amber line
+		'on-warning': '#111418',
+	},
+};
+
 /** Every theme but `default`'s, which are Vuetify's built-in `light` and `dark`. */
 export const CUSTOM_THEMES: Record<string, ThemeDefinition> = {
 	[themeName('catppuccin', 'light')]: catppuccinLight,
@@ -195,4 +239,6 @@ export const CUSTOM_THEMES: Record<string, ThemeDefinition> = {
 	[themeName('autumn', 'dark')]: autumnDark,
 	[themeName('stormy', 'light')]: stormyLight,
 	[themeName('stormy', 'dark')]: stormyDark,
+	[themeName('transit', 'light')]: transitLight,
+	[themeName('transit', 'dark')]: transitDark,
 };

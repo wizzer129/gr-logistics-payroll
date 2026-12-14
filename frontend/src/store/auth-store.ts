@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
-import { apiFetch, apiJson, apiRequest } from '../utils/api';
-import { localeRef } from '../plugins/i18n';
+import { ApiError, apiFetch, apiJson, apiRequest } from '../utils/api';
+import { i18n, localeRef } from '../plugins/i18n';
 import { setFamily } from '../plugins/vuetify';
 import type { ThemeFamily } from '../plugins/themes';
 import { useToastStore } from './toast-store';
@@ -103,24 +103,32 @@ export const useAuthStore = defineStore('auth', () => {
 	}
 
 	/**
-	 * Re-validates the cached user against the session cookie. Called once on app
-	 * boot so a refresh doesn't log the user out while the cookie is still valid,
-	 * and so an actually-expired session gets cleared instead of trusting the cache forever.
+	 * The session is gone server-side (it expired, or was cleared): signs out locally and
+	 * says why, once — several requests failing together don't stack up toasts. Navigation
+	 * to login is the caller's (`main.ts`'s `onSessionLost` handler).
+	 */
+	function expireSession(): void {
+		if (!user.value) return;
+		setUser(null);
+		useToastStore().warning(i18n.global.t('errors.SESSION_EXPIRED'));
+	}
+
+	/**
+	 * Re-validates the cached user against the session cookie. Called on app boot, so a
+	 * refresh doesn't log the user out while the cookie is still valid, and whenever the tab
+	 * comes back into view, so a session that expired meanwhile signs them out right away
+	 * rather than on their next action. A 401 goes through `onSessionLost`.
 	 */
 	async function restoreSession(): Promise<void> {
 		if (!user.value) return;
 
 		try {
-			const response = await apiFetch('/api/auth/me');
-
-			if (response.ok) {
-				setUser(await response.json());
-				await saveLocale(localeRef().value as Locale);
-			} else {
-				setUser(null);
-			}
-		} catch {
-			// Network error on boot — keep the cached user rather than bouncing to login.
+			setUser(await apiJson<User>('/api/auth/me'));
+			await saveLocale(localeRef().value as Locale);
+		} catch (error) {
+			// Offline — keep the cached user rather than bouncing to login.
+			if (error instanceof ApiError && error.code === 'NETWORK_ERROR') return;
+			setUser(null);
 		}
 	}
 
@@ -130,6 +138,7 @@ export const useAuthStore = defineStore('auth', () => {
 		isAdmin,
 		login,
 		logout,
+		expireSession,
 		restoreSession,
 		saveLocale,
 		saveTheme,
