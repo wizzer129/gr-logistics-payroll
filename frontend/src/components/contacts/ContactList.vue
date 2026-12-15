@@ -1,19 +1,29 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import { useDisplay } from 'vuetify';
-import type { ContactInput } from './ContactForm.vue';
-
-export type Contact = ContactInput & { id: string };
+import type { Contact } from './types';
+import EmptyState from '../common/EmptyState.vue';
 
 const { t } = useI18n();
 // A phone can't fit the columns: each contact becomes a two-line list row instead.
 const { xs } = useDisplay();
-defineProps<{ contacts: Contact[] }>();
-const emit = defineEmits<{ edit: [contact: Contact]; delete: [contact: Contact] }>();
+/** `filtered`: `contacts` is a search's matches, so empty means no match, not no contacts. */
+defineProps<{ contacts: Contact[]; filtered?: boolean }>();
+const emit = defineEmits<{
+	add: [];
+	edit: [contact: Contact];
+	delete: [contact: Contact];
+}>();
 </script>
 
 <template>
-	<v-list v-if="xs" lines="two">
+	<template v-if="xs && contacts.length === 0">
+		<p v-if="filtered" class="pa-6 text-center text-medium-emphasis">
+			{{ t('contacts.noMatches') }}
+		</p>
+		<EmptyState v-else :text="t('contacts.empty')" @add="emit('add')" />
+	</template>
+	<v-list v-else-if="xs" lines="two">
 		<v-list-item
 			v-for="contact in contacts"
 			:key="contact.id"
@@ -56,6 +66,15 @@ const emit = defineEmits<{ edit: [contact: Contact]; delete: [contact: Contact] 
 			</tr>
 		</thead>
 		<tbody>
+			<!-- Nothing yet: room under the headers to say what to do, and the button to do it. -->
+			<tr v-if="contacts.length === 0">
+				<td colspan="5">
+					<p v-if="filtered" class="pa-6 text-center text-medium-emphasis">
+						{{ t('contacts.noMatches') }}
+					</p>
+					<EmptyState v-else :text="t('contacts.empty')" @add="emit('add')" />
+				</td>
+			</tr>
 			<tr v-for="contact in contacts" :key="contact.id">
 				<td>{{ contact.firstName }}</td>
 				<td>{{ contact.lastName }}</td>

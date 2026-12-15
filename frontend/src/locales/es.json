@@ -156,7 +156,8 @@
 		"confirmDeleteTitle": "¿Eliminar empleado?",
 		"confirmDelete": "{name} se quitará de la lista de empleados. Su historial de pagos se conserva.",
 		"language": "Idioma de los correos",
-		"languageHint": "Los recibos de pago que se envíen a este empleado se escriben en este idioma."
+		"languageHint": "Los recibos de pago que se envíen a este empleado se escriben en este idioma.",
+		"empty": "Aún no hay empleados. Agrega a tu equipo para empezar a procesar su nómina."
 	},
 	"contacts": {
 		"add": "Agregar Contacto",
@@ -169,7 +170,7 @@
 		"language": "Idioma del correo",
 		"languageHint": "Los correos a este contacto se escriben en este idioma.",
 		"search": "Buscar contactos",
-		"empty": "Aún no hay contactos.",
+		"empty": "Aún no hay contactos. Agrega a las personas a quienes envías correos, como tu contador. Marca \"En mi lista de correo\" para que se seleccionen automáticamente al enviar talones de pago.",
 		"noMatches": "Ningún contacto coincide con tu búsqueda.",
 		"created": "Contacto agregado",
 		"updated": "Contacto actualizado",
@@ -192,7 +193,8 @@
 		"languages": {
 			"en": "English",
 			"es": "Español"
-		}
+		},
+		"add": "Agregar"
 	},
 	"pagination": {
 		"pageSize": "Por página",

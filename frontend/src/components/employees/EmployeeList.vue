@@ -1,25 +1,27 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import { useDisplay } from 'vuetify';
-
-export type Employee = {
-	id: string;
-	firstName: string;
-	lastName: string;
-	email?: string;
-	payRatePercent: number;
-	locale: 'en' | 'es';
-};
+import type { Employee } from './types';
+import EmptyState from '../common/EmptyState.vue';
 
 const { t } = useI18n();
 // A phone can't fit five columns: each employee becomes a two-line list row instead.
 const { xs } = useDisplay();
 defineProps<{ employees: Employee[] }>();
-const emit = defineEmits<{ edit: [employee: Employee]; delete: [employee: Employee] }>();
+const emit = defineEmits<{
+	add: [];
+	edit: [employee: Employee];
+	delete: [employee: Employee];
+}>();
 </script>
 
 <template>
-	<v-list v-if="xs" lines="two">
+	<EmptyState
+		v-if="xs && employees.length === 0"
+		:text="t('employees.empty')"
+		@add="emit('add')"
+	/>
+	<v-list v-else-if="xs" lines="two">
 		<v-list-item
 			v-for="employee in employees"
 			:key="employee.id"
@@ -55,6 +57,12 @@ const emit = defineEmits<{ edit: [employee: Employee]; delete: [employee: Employ
 			</tr>
 		</thead>
 		<tbody>
+			<!-- Nothing yet: room under the headers to say what to do, and the button to do it. -->
+			<tr v-if="employees.length === 0">
+				<td colspan="5">
+					<EmptyState :text="t('employees.empty')" @add="emit('add')" />
+				</td>
+			</tr>
 			<tr v-for="employee in employees" :key="employee.id">
 				<td>{{ employee.firstName }}</td>
 				<td>{{ employee.lastName }}</td>

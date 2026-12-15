@@ -1,38 +1,37 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { Contact } from './ContactList.vue';
-import type { ContactInput } from './ContactForm.vue';
+import { emptyContact, type Contact, type ContactInput } from './types';
 import ContactFields from './ContactFields.vue';
 import { useUnsavedChanges } from '../../composables/useUnsavedChanges';
 
+/** Adds a contact (`contact` null) or edits one. The parent saves and closes it. */
 const props = defineProps<{ contact: Contact | null; saving: boolean; error: string | null }>();
 const open = defineModel<boolean>({ required: true });
-const emit = defineEmits<{ save: [id: string, input: ContactInput] }>();
+const emit = defineEmits<{ save: [id: string | null, input: ContactInput] }>();
 
 const { t } = useI18n();
 
-const form = ref<ContactInput>({
-	firstName: '',
-	lastName: '',
-	email: '',
-	onMailingList: false,
-	locale: 'en',
-});
+const form = ref<ContactInput>(emptyContact());
 
-// Refill from the contact each time the dialog opens, so a cancelled edit leaves nothing behind.
-watch(open, (isOpen) => {
-	if (!isOpen || !props.contact) return;
+/** What the form started from: the contact being edited, or a blank one. */
+function baseline(): ContactInput {
+	if (!props.contact) return emptyContact();
 	const { firstName, lastName, email, onMailingList, locale } = props.contact;
-	form.value = { firstName, lastName, email, onMailingList, locale };
+	return { firstName, lastName, email, onMailingList, locale };
+}
+
+// Refill each time the dialog opens, so a cancelled one leaves nothing behind.
+watch(open, (isOpen) => {
+	if (isOpen) form.value = baseline();
 });
 
 // Only while open: after a successful save the parent closes it with the old props still set.
 const isDirty = computed(() => {
-	const contact = props.contact;
-	if (!open.value || !contact) return false;
-	return (Object.keys(form.value) as (keyof ContactInput)[]).some(
-		(key) => form.value[key] !== contact[key],
+	if (!open.value) return false;
+	const start = baseline();
+	return (Object.keys(start) as (keyof ContactInput)[]).some(
+		(key) => form.value[key] !== start[key],
 	);
 });
 
@@ -46,7 +45,7 @@ async function requestClose(): Promise<void> {
 defineExpose({ isDirty });
 
 function onSubmit(): void {
-	if (props.contact) emit('save', props.contact.id, { ...form.value });
+	emit('save', props.contact?.id ?? null, { ...form.value });
 }
 </script>
 
@@ -57,7 +56,7 @@ function onSubmit(): void {
 		:persistent="saving"
 		@update:model-value="(value: boolean) => (value ? (open = true) : requestClose())"
 	>
-		<v-card :title="t('contacts.edit')">
+		<v-card :title="contact ? t('contacts.edit') : t('contacts.add')">
 			<v-form @submit.prevent="onSubmit">
 				<v-card-text>
 					<v-alert v-if="error" type="error" density="compact" class="mb-4">{{
@@ -71,7 +70,7 @@ function onSubmit(): void {
 						t('common.cancel')
 					}}</v-btn>
 					<v-btn type="submit" variant="outlined" color="primary" :loading="saving">{{
-						t('common.save')
+						contact ? t('common.save') : t('contacts.add')
 					}}</v-btn>
 				</v-card-actions>
 			</v-form>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import LanguageSelect from '../common/LanguageSelect.vue';
-import type { ContactInput } from './ContactForm.vue';
+import type { ContactInput } from './types';
 
 /** A contact's fields, shared by the add form and the edit dialog. */
 const form = defineModel<ContactInput>({ required: true });

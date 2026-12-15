@@ -156,7 +156,8 @@
 		"confirmDeleteTitle": "Delete employee?",
 		"confirmDelete": "{name} will be removed from the employee list. Their payment history is kept.",
 		"language": "Email language",
-		"languageHint": "Paystubs emailed to this employee are written in this language."
+		"languageHint": "Paystubs emailed to this employee are written in this language.",
+		"empty": "No employees yet. Add your team to start processing their payroll."
 	},
 	"contacts": {
 		"add": "Add Contact",
@@ -169,7 +170,7 @@
 		"language": "Email language",
 		"languageHint": "Emails to this contact are written in this language.",
 		"search": "Search contacts",
-		"empty": "No contacts yet.",
+		"empty": "No contacts yet. Add the people you email, like your accountant. Tick \"On my mailing list\" to have them picked automatically when you email pay stubs.",
 		"noMatches": "No contacts match your search.",
 		"created": "Contact added",
 		"updated": "Contact updated",
@@ -192,7 +193,8 @@
 		"languages": {
 			"en": "English",
 			"es": "Español"
-		}
+		},
+		"add": "Add"
 	},
 	"pagination": {
 		"pageSize": "Page size",

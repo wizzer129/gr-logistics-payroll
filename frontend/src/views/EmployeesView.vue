@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import EmployeeForm, { type EmployeeInput } from '../components/employees/EmployeeForm.vue';
-import EmployeeList, { type Employee } from '../components/employees/EmployeeList.vue';
-import EmployeeEditDialog from '../components/employees/EmployeeEditDialog.vue';
+import EmployeeList from '../components/employees/EmployeeList.vue';
+import EmployeeDialog from '../components/employees/EmployeeDialog.vue';
+import type { Employee, EmployeeInput } from '../components/employees/types';
 import { useConfirmStore } from '../store/confirm-store';
 import { useUnsavedChanges } from '../composables/useUnsavedChanges';
 import { useToastStore } from '../store/toast-store';
@@ -13,12 +13,9 @@ const { t } = useI18n();
 const toast = useToastStore();
 const confirmDialog = useConfirmStore();
 const employees = ref<Employee[]>([]);
-const form = ref<InstanceType<typeof EmployeeForm> | null>(null);
-const editDialog = ref<InstanceType<typeof EmployeeEditDialog> | null>(null);
+const dialog = ref<InstanceType<typeof EmployeeDialog> | null>(null);
 
-useUnsavedChanges().guardLeave(
-	() => Boolean(form.value?.isDirty) || Boolean(editDialog.value?.isDirty),
-);
+useUnsavedChanges().guardLeave(() => Boolean(dialog.value?.isDirty));
 
 async function loadEmployees(): Promise<void> {
 	try {
@@ -26,22 +23,6 @@ async function loadEmployees(): Promise<void> {
 	} catch (error) {
 		toast.fromError(error);
 	}
-}
-
-async function onSave(input: EmployeeInput): Promise<void> {
-	try {
-		await apiRequest('/api/employees', {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify(input),
-		});
-	} catch (error) {
-		toast.fromError(error);
-		return;
-	}
-	form.value?.reset();
-	toast.success(t('employees.created'));
-	await loadEmployees();
 }
 
 async function onDelete(employee: Employee): Promise<void> {
@@ -65,35 +46,36 @@ async function onDelete(employee: Employee): Promise<void> {
 	await loadEmployees();
 }
 
-const editOpen = ref(false);
+// One dialog for both: `editing` null means adding.
+const dialogOpen = ref(false);
 const editing = ref<Employee | null>(null);
-const editSaving = ref(false);
-const editError = ref<string | null>(null);
+const saving = ref(false);
+const saveError = ref<string | null>(null);
 
-function onEdit(employee: Employee): void {
+function openDialog(employee: Employee | null): void {
 	editing.value = employee;
-	editError.value = null;
-	editOpen.value = true;
+	saveError.value = null;
+	dialogOpen.value = true;
 }
 
-async function onEditSave(id: string, input: EmployeeInput): Promise<void> {
-	editSaving.value = true;
-	editError.value = null;
+async function onSave(id: string | null, input: EmployeeInput): Promise<void> {
+	saving.value = true;
+	saveError.value = null;
 	try {
-		await apiRequest(`/api/employees/${id}`, {
-			method: 'PUT',
+		await apiRequest(id ? `/api/employees/${id}` : '/api/employees', {
+			method: id ? 'PUT' : 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify(input),
 		});
-		editOpen.value = false;
-		toast.success(t('employees.updated'));
+		dialogOpen.value = false;
+		toast.success(id ? t('employees.updated') : t('employees.created'));
 		await loadEmployees();
 	} catch (error) {
-		// Shown in the dialog, which stays open so the edit isn't lost.
+		// Shown in the dialog, which stays open so what was typed isn't lost.
 		if (!(error instanceof ApiError)) throw error;
-		editError.value = error.message;
+		saveError.value = error.message;
 	} finally {
-		editSaving.value = false;
+		saving.value = false;
 	}
 }
 
@@ -102,30 +84,33 @@ onMounted(loadEmployees);
 
 <template>
 	<v-container>
-		<h1 class="text-h5 mb-4">{{ t('nav.employees') }}</h1>
+		<div class="d-flex align-center justify-space-between mb-4">
+			<h1 class="text-h5">{{ t('nav.employees') }}</h1>
+			<v-btn
+				color="primary"
+				variant="elevated"
+				append-icon="mdi-plus"
+				@click="openDialog(null)"
+				>{{ t('common.add') }}</v-btn
+			>
+		</div>
 
-		<v-row>
-			<v-col cols="12" md="4">
-				<v-card :title="t('employees.add')">
-					<v-card-text>
-						<EmployeeForm ref="form" @save="onSave" />
-					</v-card-text>
-				</v-card>
-			</v-col>
-			<v-col cols="12" md="8">
-				<v-card>
-					<EmployeeList :employees="employees" @edit="onEdit" @delete="onDelete" />
-				</v-card>
-			</v-col>
-		</v-row>
+		<v-card>
+			<EmployeeList
+				:employees="employees"
+				@add="openDialog(null)"
+				@edit="openDialog"
+				@delete="onDelete"
+			/>
+		</v-card>
 
-		<EmployeeEditDialog
-			ref="editDialog"
-			v-model="editOpen"
+		<EmployeeDialog
+			ref="dialog"
+			v-model="dialogOpen"
 			:employee="editing"
-			:saving="editSaving"
-			:error="editError"
-			@save="onEditSave"
+			:saving="saving"
+			:error="saveError"
+			@save="onSave"
 		/>
 	</v-container>
 </template>

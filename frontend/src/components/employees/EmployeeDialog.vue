@@ -1,46 +1,37 @@
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { Employee } from './EmployeeList.vue';
-import type { EmployeeInput } from './EmployeeForm.vue';
+import { emptyEmployee, type Employee, type EmployeeInput } from './types';
 import { useUnsavedChanges } from '../../composables/useUnsavedChanges';
 import LanguageSelect from '../common/LanguageSelect.vue';
 
+/** Adds an employee (`employee` null) or edits one. The parent saves and closes it. */
 const props = defineProps<{ employee: Employee | null; saving: boolean; error: string | null }>();
 const open = defineModel<boolean>({ required: true });
-const emit = defineEmits<{ save: [id: string, input: EmployeeInput] }>();
+const emit = defineEmits<{ save: [id: string | null, input: EmployeeInput] }>();
 
 const { t } = useI18n();
 
-const form = reactive<EmployeeInput>({
-	firstName: '',
-	lastName: '',
-	email: '',
-	payRatePercent: 42,
-	locale: 'en',
-});
+const form = reactive<EmployeeInput>(emptyEmployee());
 
-// Refill from the employee each time the dialog opens, so a cancelled edit leaves nothing behind.
+/** What the form started from: the employee being edited, or a blank one. */
+function baseline(): EmployeeInput {
+	const employee = props.employee;
+	if (!employee) return emptyEmployee();
+	const { firstName, lastName, email, payRatePercent, locale } = employee;
+	return { firstName, lastName, email: email ?? '', payRatePercent, locale };
+}
+
+// Refill each time the dialog opens, so a cancelled one leaves nothing behind.
 watch(open, (isOpen) => {
-	if (!isOpen || !props.employee) return;
-	form.firstName = props.employee.firstName;
-	form.lastName = props.employee.lastName;
-	form.email = props.employee.email ?? '';
-	form.payRatePercent = props.employee.payRatePercent;
-	form.locale = props.employee.locale;
+	if (isOpen) Object.assign(form, baseline());
 });
 
 // Only while open: after a successful save the parent closes it with the old props still set.
 const isDirty = computed(() => {
-	const employee = props.employee;
-	if (!open.value || !employee) return false;
-	return (
-		form.firstName !== employee.firstName ||
-		form.lastName !== employee.lastName ||
-		form.email !== (employee.email ?? '') ||
-		form.payRatePercent !== employee.payRatePercent ||
-		form.locale !== employee.locale
-	);
+	if (!open.value) return false;
+	const start = baseline();
+	return (Object.keys(start) as (keyof EmployeeInput)[]).some((key) => form[key] !== start[key]);
 });
 
 const { confirmDiscard } = useUnsavedChanges();
@@ -53,7 +44,7 @@ async function requestClose(): Promise<void> {
 defineExpose({ isDirty });
 
 function onSubmit(): void {
-	if (props.employee) emit('save', props.employee.id, { ...form });
+	emit('save', props.employee?.id ?? null, { ...form });
 }
 </script>
 
@@ -64,7 +55,7 @@ function onSubmit(): void {
 		:persistent="saving"
 		@update:model-value="(value: boolean) => (value ? (open = true) : requestClose())"
 	>
-		<v-card :title="t('employees.edit')">
+		<v-card :title="employee ? t('employees.edit') : t('employees.add')">
 			<v-form @submit.prevent="onSubmit">
 				<v-card-text>
 					<v-alert v-if="error" type="error" density="compact" class="mb-4">{{
@@ -81,11 +72,12 @@ function onSubmit(): void {
 						required
 					/>
 					<v-text-field v-model="form.email" :label="t('auth.email')" type="email" />
+					<!-- Only an existing employee has paychecks that keep their old rate. -->
 					<v-text-field
 						v-model.number="form.payRatePercent"
 						:label="t('employees.payRatePercent')"
-						:hint="t('employees.payRateHint')"
-						persistent-hint
+						:hint="employee ? t('employees.payRateHint') : undefined"
+						:persistent-hint="Boolean(employee)"
 						type="number"
 						suffix="%"
 						min="0"
@@ -105,7 +97,7 @@ function onSubmit(): void {
 						t('common.cancel')
 					}}</v-btn>
 					<v-btn type="submit" variant="outlined" color="primary" :loading="saving">{{
-						t('common.save')
+						employee ? t('common.save') : t('employees.add')
 					}}</v-btn>
 				</v-card-actions>
 			</v-form>
